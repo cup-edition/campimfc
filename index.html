@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" type="image/png" href="https://cup-edition.github.io/sistema-inscricoes/CUP%20EDITION.png">
+    <link rel="shortcut icon" type="image/png" href="https://cup-edition.github.io/sistema-inscricoes/CUP%20EDITION.png">
+
+    <meta property="og:title" content="CUP EDITION CAMPIM FC &amp; PES" />
+    <meta property="og:description" content="Participe da maior competição do CAMPIM FC &amp; PES" />
+    <meta property="og:image" content="https://cup-edition.github.io/campimfc/CUP%20EDITION.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://cup-edition.github.io/campimfc/SITE.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CUP EDITION - CAMPIM FC &amp; PES" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CUP EDITION CAMPIM FC &amp; PES" />
+    <meta name="twitter:description" content="Participe da maior competição do CAMPIM FC &amp; PES" />
+    <meta name="twitter:image" content="https://cup-edition.github.io/campimfc/CUP%20EDITION.jpg" />
+
+    <title>CUP EDITION - CAMPIM FC & PES</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+    <style>
+        * {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        img {
+            -webkit-user-drag: none;
+            -khtml-user-drag: none;
+            -moz-user-drag: none;
+            -o-user-drag: none;
+            user-drag: none;
+            pointer-events: none;
+        }
+
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-metal: #1a1a1a;
+            --border-metal: #333;
+            --gold-start: #f2d06b;
+            --gold-mid: #d4af37;
+            --gold-end: #b8960f;
+            --red-start: #ff1a1a;
+            --red-mid: #cc0000;
+            --red-end: #990000;
+            --text-light: #e0e0e0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Rajdhani', sans-serif;
+            padding: 20px;
+            background: #0a0a0a;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(212, 175, 55, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(204, 0, 0, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 100%, rgba(212, 175, 55, 0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 0%, rgba(204, 0, 0, 0.03) 0%, transparent 50%),
+                linear-gradient(180deg, #0a0a0a 0%, #141414 50%, #0a0a0a 100%);
+            z-index: 0;
+            animation: bgPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(212, 175, 55, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(212, 175, 55, 0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(212, 175, 55, 0.3);
+            border-radius: 50%;
+            animation: floatParticle linear infinite;
+        }
+
+        .particle:nth-child(1) { left: 10%; animation-duration: 20s; animation-delay: 0s; width: 3px; height: 3px; }
+        .particle:nth-child(2) { left: 20%; animation-duration: 25s; animation-delay: 2s; }
+        .particle:nth-child(3) { left: 30%; animation-duration: 18s; animation-delay: 4s; width: 4px; height: 4px; opacity: 0.2; }
+        .particle:nth-child(4) { left: 40%; animation-duration: 22s; animation-delay: 1s; }
+        .particle:nth-child(5) { left: 50%; animation-duration: 28s; animation-delay: 3s; width: 3px; height: 3px; }
+        .particle:nth-child(6) { left: 60%; animation-duration: 19s; animation-delay: 5s; }
+        .particle:nth-child(7) { left: 70%; animation-duration: 24s; animation-delay: 2s; width: 4px; height: 4px; opacity: 0.2; }
+        .particle:nth-child(8) { left: 80%; animation-duration: 21s; animation-delay: 4s; }
+        .particle:nth-child(9) { left: 90%; animation-duration: 26s; animation-delay: 1s; width: 3px; height: 3px; }
+        .particle:nth-child(10) { left: 15%; animation-duration: 23s; animation-delay: 3s; }
+        .particle:nth-child(11) { left: 45%; animation-duration: 27s; animation-delay: 0s; width: 4px; height: 4px; opacity: 0.15; }
+        .particle:nth-child(12) { left: 75%; animation-duration: 20s; animation-delay: 2s; }
+
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+        }
+
+        .glow-effect {
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            z-index: 0;
+            background: radial-gradient(ellipse at 30% 40%, rgba(212, 175, 55, 0.03) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 60%, rgba(204, 0, 0, 0.02) 0%, transparent 50%);
+            pointer-events: none;
+            animation: glowPulse 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes glowPulse {
+            0% { opacity: 0.5; transform: scale(1) rotate(0deg); }
+            100% { opacity: 1; transform: scale(1.1) rotate(3deg); }
+        }
+
+        .painel {
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(145deg, rgba(20, 20, 20, 0.92), rgba(5, 5, 5, 0.96));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 560px;
+            padding: 40px 45px 35px;
+            border-radius: 30px;
+            border: 1px solid rgba(212, 175, 55, 0.15);
+            box-shadow: 
+                0 30px 80px rgba(0, 0, 0, 0.8),
+                0 0 0 1px rgba(212, 175, 55, 0.05) inset,
+                0 0 40px rgba(212, 175, 55, 0.02);
+            text-align: center;
+            transition: all 0.4s ease;
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .painel:hover {
+            box-shadow: 
+                0 35px 90px rgba(0, 0, 0, 0.9),
+                0 0 0 1px rgba(212, 175, 55, 0.1) inset,
+                0 0 60px rgba(212, 175, 55, 0.03);
+            transform: translateY(-2px);
+        }
+
+        .logo-img {
+            display: block;
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto 10px;
+            margin-top: -20px;
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.6));
+            transition: all 0.5s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-img:hover {
+            transform: scale(1.03) rotate(-1deg);
+            filter: drop-shadow(0 15px 40px rgba(212, 175, 55, 0.2));
+        }
+
+        .logo-pes {
+            display: block;
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto 5px;
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.6));
+            transition: all 0.5s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-pes:hover {
+            transform: scale(1.03) rotate(-1deg);
+            filter: drop-shadow(0 15px 40px rgba(212, 175, 55, 0.2));
+        }
+
+        .footer-logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-campimfc {
+            display: block;
+            width: 100%;
+            max-width: 55px;
+            filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.5));
+            transition: all 0.3s ease;
+        }
+
+        .logo-campimfc:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 4px 20px rgba(212, 175, 55, 0.3));
+        }
+
+        .logo-endrill {
+            display: block;
+            width: 100%;
+            max-width: 120px;
+            filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.5));
+            transition: all 0.3s ease;
+        }
+
+        .logo-endrill:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 4px 20px rgba(212, 175, 55, 0.3));
+        }
+
+        .titulo-destaque,
+        .subtitulo-temporadas,
+        .titulo-pes {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            z-index: 1;
+            background: linear-gradient(135deg, var(--gold-start), var(--gold-mid), var(--gold-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: textShine 3s linear infinite;
+            background-size: 200% auto;
+            text-shadow: none;
+        }
+
+        @keyframes textShine {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .titulo-destaque { font-size: 2rem; margin: 0 0 6px; }
+        .subtitulo-temporadas { font-size: 1.6rem; letter-spacing: 3px; margin-bottom: 9px; }
+        .titulo-pes { font-size: 2rem; letter-spacing: 5px; margin: 0 0 6px; }
+
+        .estatisticas {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin: 0 0 18px;
+            padding: 8px 8px;
+            background: rgba(212, 175, 55, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(212, 175, 55, 0.08);
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1; }
+
+        .stat .numero {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--gold-mid);
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+            transition: all 0.3s ease;
+            line-height: 1.2;
+            min-height: 1.6rem;
+        }
+
+        .stat .label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 600;
+        }
+
+        .estatisticas:hover .numero { transform: scale(1.1); color: var(--gold-start); }
+
+        .stat-divider {
+            width: 2px;
+            height: 38px;
+            background: rgba(212, 175, 55, 0.25);
+            flex-shrink: 0;
+            border-radius: 2px;
+        }
+
+        .btn {
+            display: block;
+            background: transparent;
+            color: var(--text-light);
+            padding: 14px 25px;
+            margin: 8px 0;
+            text-decoration: none;
+            border: 2px solid rgba(255, 255, 255, 0.06);
+            border-radius: 50px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 1.4rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+            z-index: 1;
+            transform: perspective(1000px) rotateX(0deg);
+            cursor: pointer;
+        }
+
+        .btn:focus-visible { outline: 3px solid var(--gold-mid); outline-offset: 3px; }
+        .btn:active { transform: scale(0.97) !important; transition: transform 0.1s; }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.6s ease;
+            pointer-events: none;
+        }
+
+        .btn:hover::before { left: 100%; }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .btn:hover {
+            transform: perspective(1000px) rotateX(2deg) translateY(-3px);
+            border-color: var(--gold-mid);
+            box-shadow: 0 15px 40px rgba(212, 175, 55, 0.1);
+            color: #fff;
+        }
+
+        .btn:hover::after { opacity: 1; }
+
+        .btn .icon {
+            display: inline-block;
+            transition: transform 0.3s ease;
+            margin-right: 10px;
+            font-size: 1.3rem;
+        }
+
+        .btn:hover .icon { transform: scale(1.2) rotate(-5deg); }
+
+        .btn-red {
+            background: linear-gradient(135deg, rgba(204, 0, 0, 0.9), rgba(153, 0, 0, 0.95));
+            color: #fff;
+            border-color: rgba(204, 0, 0, 0.3);
+            border-width: 2px;
+            box-shadow: 0 4px 20px rgba(204, 0, 0, 0.15);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 4px 20px rgba(204, 0, 0, 0.15); }
+            50% { box-shadow: 0 4px 40px rgba(204, 0, 0, 0.4); }
+        }
+
+        .btn-red:hover {
+            background: linear-gradient(135deg, rgba(255, 26, 26, 0.95), rgba(204, 0, 0, 0.95));
+            border-color: rgba(255, 26, 26, 0.5);
+            box-shadow: 0 8px 40px rgba(204, 0, 0, 0.3);
+            transform: perspective(1000px) rotateX(2deg) translateY(-3px);
+            animation: none;
+        }
+
+        .btn-outline {
+            background: rgba(212, 175, 55, 0.03);
+            border: 2px solid rgba(212, 175, 55, 0.15);
+            color: var(--gold-mid);
+        }
+
+        .btn-outline:hover {
+            background: rgba(212, 175, 55, 0.08);
+            border-color: var(--gold-mid);
+            color: var(--gold-start);
+            box-shadow: 0 15px 40px rgba(212, 175, 55, 0.08);
+        }
+
+        .btn-temporadas {
+            background: rgba(212, 175, 55, 0.03);
+            border: 2px solid rgba(212, 175, 55, 0.15);
+            color: var(--gold-mid);
+        }
+
+        .btn-temporadas:hover {
+            background: rgba(212, 175, 55, 0.08);
+            border-color: var(--gold-mid);
+            color: var(--gold-start);
+            box-shadow: 0 15px 40px rgba(212, 175, 55, 0.08);
+        }
+
+        .divisor {
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--gold-mid), var(--red-mid), var(--gold-mid), transparent);
+            margin: 20px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .divisor::before {
+            content: '🏆';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #0a0a0a;
+            padding: 0 15px;
+            font-size: 1.1rem;
+            filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.3));
+        }
+
+        .conteudo-wrapper {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-loading {
+            animation: statPulse 1.2s ease-in-out infinite;
+            color: rgba(212, 175, 55, 0.3) !important;
+        }
+        @keyframes statPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .menu-hamburguer {
+            position: fixed; z-index: 2000;
+            background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            width: 46px; height: 46px; border-radius: 12px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            gap: 5px; cursor: pointer;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+            transition: all 0.3s ease;
+        }
+        .menu-hamburguer:hover { border-color: var(--gold-mid); box-shadow: 0 10px 30px rgba(212, 175, 55, 0.15); }
+        .menu-hamburguer span {
+            display: block; width: 22px; height: 3px; background: var(--gold-mid);
+            border-radius: 2px; transition: all 0.3s ease;
+        }
+        .menu-hamburguer.aberto span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+        .menu-hamburguer.aberto span:nth-child(2) { opacity: 0; }
+        .menu-hamburguer.aberto span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+        .menu-dropdown {
+            position: fixed; z-index: 2000;
+            background: linear-gradient(145deg, rgba(26, 26, 26, 0.97), rgba(10, 10, 10, 0.98));
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            border-radius: 16px; padding: 12px; width: 300px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            display: none; flex-direction: column; gap: 8px;
+            animation: menuSurgir 0.25s ease-out;
+        }
+        @keyframes menuSurgir {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .menu-dropdown .btn { margin: 0; white-space: nowrap; font-size: 1.2rem; padding: 12px 20px; }
+
+        @media (max-width: 600px) {
+            body { padding: 0; min-height: 100vh; align-items: stretch; }
+
+            .painel {
+                max-width: 100%;
+                width: 100%;
+                padding: 25px 20px 30px;
+                border-radius: 0;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                border: none;
+                box-shadow: none;
+                background: linear-gradient(145deg, rgba(15, 15, 15, 0.95), rgba(5, 5, 5, 0.98));
+                backdrop-filter: blur(10px);
+                animation: fadeInUp 0.6s ease-out;
+            }
+
+            .conteudo-wrapper { transform: translateY(-10px); }
+
+            .logo-img { max-width: 380px; width: 90%; margin: 0 auto 10px; margin-top: -5px; }
+            .logo-pes { max-width: 360px; width: 92%; margin: 0 auto 5px; }
+
+            .logo-campimfc { max-width: 45px; }
+            .logo-endrill { max-width: 100px; }
+
+            .footer-logos { gap: 12px; }
+
+            .titulo-destaque { font-size: 1.6rem; letter-spacing: 3px; margin: 0 0 5px; }
+            .subtitulo-temporadas { font-size: 1.3rem; letter-spacing: 2px; margin-bottom: 7px; }
+            .titulo-pes { font-size: 1.6rem; letter-spacing: 3px; margin: 0 0 5px; }
+
+            .estatisticas { gap: 8px; padding: 6px 6px; margin: 0 0 14px; border-radius: 10px; }
+            .stat .numero { font-size: 1.4rem; }
+            .stat .label { font-size: 0.55rem; letter-spacing: 1.5px; }
+            .stat-divider { width: 2px; height: 30px; }
+
+            .btn { font-size: 1.2rem; padding: 14px 25px; margin: 6px 0; }
+            .btn .icon { font-size: 1.1rem; margin-right: 8px; }
+            .divisor { margin: 16px 0; }
+            .particles { display: none; }
+
+            body::before {
+                background: 
+                    radial-gradient(ellipse at 20% 50%, rgba(212, 175, 55, 0.05) 0%, transparent 60%),
+                    radial-gradient(ellipse at 80% 50%, rgba(204, 0, 0, 0.04) 0%, transparent 60%),
+                    linear-gradient(180deg, #0a0a0a 0%, #141414 50%, #0a0a0a 100%);
+            }
+
+            .glow-effect { display: none; }
+            .btn:active { transform: scale(0.95) !important; transition: transform 0.1s; }
+            .btn:hover { transform: none !important; }
+        }
+
+        @media (max-width: 380px) {
+            .painel { padding: 18px 14px 22px; }
+            .conteudo-wrapper { transform: translateY(-5px); }
+            .logo-img { max-width: 300px; width: 95%; margin: 0 auto 8px; margin-top: -3px; }
+            .logo-pes { max-width: 290px; width: 95%; margin: 0 auto 5px; }
+
+            .logo-campimfc { max-width: 35px; }
+            .logo-endrill { max-width: 85px; }
+            .footer-logos { gap: 10px; }
+
+            .titulo-destaque { font-size: 1.3rem; letter-spacing: 2px; margin: 0 0 4px; }
+            .subtitulo-temporadas { font-size: 1.1rem; letter-spacing: 2px; margin-bottom: 5px; }
+            .titulo-pes { font-size: 1.3rem; letter-spacing: 2px; margin: 0 0 4px; }
+
+            .estatisticas { gap: 5px; padding: 4px 4px; margin: 0 0 10px; border-radius: 8px; }
+            .stat .numero { font-size: 1.2rem; }
+            .stat .label { font-size: 0.5rem; letter-spacing: 1px; }
+            .stat-divider { width: 2px; height: 24px; }
+
+            .btn { font-size: 1.1rem; padding: 14px 25px; margin: 5px 0; }
+            .btn .icon { font-size: 1.0rem; margin-right: 6px; }
+            .divisor { margin: 12px 0; }
+        }
+
+        @media (min-width: 601px) and (max-width: 1024px) {
+            .painel { max-width: 90%; padding: 35px 30px; }
+            .logo-img { max-width: 350px; margin: 0 auto 10px; margin-top: -18px; }
+            .logo-pes { max-width: 380px; }
+            .logo-campimfc { max-width: 50px; }
+            .logo-endrill { max-width: 110px; }
+            .titulo-pes { font-size: 1.8rem; }
+            .btn { font-size: 1.3rem; padding: 14px 25px; }
+            .btn .icon { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <script>
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12' || e.keyCode === 123) { e.preventDefault(); return false; }
+            if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.keyCode === 73)) { e.preventDefault(); return false; }
+            if (e.ctrlKey && e.shiftKey && (e.key === 'J' || e.keyCode === 74)) { e.preventDefault(); return false; }
+            if (e.ctrlKey && (e.key === 'U' || e.keyCode === 85)) { e.preventDefault(); return false; }
+            if (e.ctrlKey && e.shiftKey && (e.key === 'C' || e.keyCode === 67)) { e.preventDefault(); return false; }
+            if (e.ctrlKey && e.shiftKey && (e.key === 'U' || e.keyCode === 85)) { e.preventDefault(); return false; }
+            if (e.ctrlKey && e.shiftKey && (e.key === 'H' || e.keyCode === 72)) { e.preventDefault(); return false; }
+            if (e.ctrlKey && (e.key === 'S' || e.keyCode === 83)) { e.preventDefault(); return false; }
+            if (e.ctrlKey && (e.key === 'P' || e.keyCode === 80)) { e.preventDefault(); return false; }
+        });
+
+        document.addEventListener('dblclick', function(e) { e.preventDefault(); });
+
+        document.addEventListener('dragstart', function(e) {
+            if (e.target.tagName === 'IMG') { e.preventDefault(); return false; }
+        });
+    </script>
+
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="glow-effect"></div>
+
+    <div class="menu-hamburguer" id="btnMenu" title="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <div class="menu-dropdown" id="menuDropdown">
+        <a href="https://cup-edition.github.io/sistema-inscricoes/INSCREVER.html" class="btn btn-red" id="linkInscricao"><span class="icon">✍️</span> <span id="textoInscricao">INSCREVA-SE</span></a>
+        <a href="https://meet.google.com/esn-aqxa-gdi" class="btn btn-red"><span class="icon">🎲</span> SORTEIO</a>
+        <a href="https://cup-edition.github.io/sistema-inscricoes/SAQUE-PIX.html" class="btn btn-red"><span class="icon">💵</span> SAQUE</a>
+    </div>
+
+    <div class="painel">
+
+        <div class="conteudo-wrapper">
+            <img src="https://cup-edition.github.io/sistema-inscricoes/CUP%20EDITION%20CAMPIM%20FC.png" alt="Logo Cup Edition Campim FC" class="logo-img">
+
+            <div class="titulo-destaque" id="titulo-temporada-atual">Carregando temporada...</div>
+
+            <!-- ESTATÍSTICAS DA TEMPORADA MAIS RECENTE -->
+            <div class="estatisticas" id="stats-temporada-atual">
+                <div class="stat">
+                    <span class="numero stat-loading" id="stat-temp-edicoes">—</span>
+                    <span class="label">EDIÇÕES</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="numero stat-loading" id="stat-temp-jogadores">—</span>
+                    <span class="label">JOGADORES</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="numero stat-loading" id="stat-temp-partidas">—</span>
+                    <span class="label">PARTIDAS</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="numero stat-loading" id="stat-temp-gols">—</span>
+                    <span class="label">GOLS</span>
+                </div>
+            </div>
+
+            <a href="https://cup-edition.github.io/campimfc/CUP-EDITION.html?tab=ATUAL" class="btn btn-outline"><span class="icon">🏆</span> CUP EDITION 2026</a>
+            <a href="https://campimfc.my.canva.site" class="btn btn-outline"><span class="icon">📅</span> CALENDÁRIO E TIMES</a>
+
+            <div class="divisor"></div>
+
+            <span class="subtitulo-temporadas">HISTÓRIA DAS COPINHAS</span>
+
+            <!-- ESTATÍSTICAS GERAIS (ALL-TIME) -->
+            <div class="estatisticas" id="stats-gerais" style="margin: 16px 0;">
+                <div class="stat">
+                    <span class="numero stat-loading" id="stat-edicoes">—</span>
+                    <span class="label">EDIÇÕES</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="numero stat-loading" id="stat-jogadores">—</span>
+                    <span class="label">JOGADORES</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="numero stat-loading" id="stat-jogos">—</span>
+                    <span class="label">PARTIDAS</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="numero stat-loading" id="stat-gols">—</span>
+                    <span class="label">GOLS</span>
+                </div>
+            </div>
+
+            <a href="https://cup-edition.github.io/campimfc/CUP-EDITION.html?tab=TEMPORADAS" class="btn btn-temporadas"><span class="icon">📜</span> TODAS AS EDIÇÕES</a>
+            <a href="https://cup-edition.github.io/campimfc/CUP-EDITION.html?tab=CARREIRAS" class="btn btn-temporadas"><span class="icon">📊</span> CARREIRAS</a>
+
+            <div class="divisor"></div>
+
+            <img src="https://cup-edition.github.io/campimfc/CUP%20EDITION%20PES.png" alt="Logo Cup Edition PES" class="logo-pes">
+
+            <div class="titulo-pes" id="titulo-pes-temporada">Carregando temporada...</div>
+
+            <div class="estatisticas">
+                <div class="stat">
+                    <span class="numero stat-loading" id="stat-pes-edicoes">—</span>
+                    <span class="label">EDIÇÕES</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="numero stat-loading" id="stat-pes-jogadores">—</span>
+                    <span class="label">JOGADORES</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="numero stat-loading" id="stat-pes-partidas">—</span>
+                    <span class="label">PARTIDAS</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="numero stat-loading" id="stat-pes-gols">—</span>
+                    <span class="label">GOLS</span>
+                </div>
+            </div>
+
+            <a href="https://cup-edition.github.io/campimfc/CUP-EDITION-PES.html?tab=ATUAL" class="btn btn-outline"><span class="icon">🏆</span> CUP EDITION PES 2026</a>
+            <a href="https://cup-edition.github.io/campimfc/CUP-EDITION-PES.html?tab=TEMPORADAS" class="btn btn-outline"><span class="icon">📜</span> TODAS AS EDIÇÕES</a>
+            <a href="https://cup-edition.github.io/campimfc/CUP-EDITION-PES.html?tab=CARREIRAS" class="btn btn-outline"><span class="icon">📊</span> CARREIRAS</a>
+
+            <div class="divisor"></div>
+
+            <div class="footer-logos">
+                <img src="https://cup-edition.github.io/campimfc/CAMPIMFC2016.png" alt="Campim FC" class="logo-campimfc">
+                <img src="https://cup-edition.github.io/campimfc/ENDRILSILVA.png" alt="Endrill Silva" class="logo-endrill">
+            </div>
+        </div>
+    </div>
+
+    <!-- FIRESTORE + ATUALIZAÇÃO DAS ESTATÍSTICAS -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAR--VWkuPUBzKtJlEHPXnwBwbapB8JY_w",
+            authDomain: "sistema-inscricoes-e9241.firebaseapp.com",
+            projectId: "sistema-inscricoes-e9241",
+            storageBucket: "sistema-inscricoes-e9241.firebasestorage.app",
+            messagingSenderId: "232618438422",
+            appId: "1:232618438422:web:1c62103b2169e64e862a37"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const rtdb = firebase.database();
+
+        const firebaseConfigPes = {
+            apiKey: "AIzaSyA6ozmGZgsNYsNjCtpoaT9J3OY8t6hdUkc",
+            authDomain: "sistema-pes-d7794.firebaseapp.com",
+            projectId: "sistema-pes-d7794",
+            storageBucket: "sistema-pes-d7794.firebasestorage.app",
+            messagingSenderId: "110858256169",
+            appId: "1:110858256169:web:b5cdcee911b0b2d7954138"
+        };
+
+        const pesApp = firebase.initializeApp(firebaseConfigPes, 'pes');
+        const pesDb = firebase.firestore(pesApp);
+
+        function atualizarBotaoInscricao(aberto) {
+            const link = document.getElementById('linkInscricao');
+            const texto = document.getElementById('textoInscricao');
+            if (!link || !texto) return;
+            if (aberto === true) {
+                link.href = 'https://cup-edition.github.io/sistema-inscricoes/INSCRICAO-GRATUITA.html';
+                texto.innerText = 'INSCREVA-SE FREE';
+            } else {
+                link.href = 'https://cup-edition.github.io/sistema-inscricoes/INSCREVER.html';
+                texto.innerText = 'INSCREVA-SE VIP';
+            }
+        }
+
+        rtdb.ref('configuracao/botao_gratuito_aberto').on('value', function(snap) {
+            atualizarBotaoInscricao(snap.val() === true);
+        });
+
+        // ============================================================
+        // ANIMAÇÃO DE CONTAGEM
+        // ============================================================
+        function animarNumero(elemento, valorFinal, duracao) {
+            const valorInicial = parseInt(elemento.textContent) || 0;
+            const diferenca = valorFinal - valorInicial;
+            const inicio = performance.now();
+
+            function atualizar(tempoAtual) {
+                const progresso = Math.min((tempoAtual - inicio) / duracao, 1);
+                const ease = 1 - Math.pow(1 - progresso, 3);
+                const valorAtual = Math.round(valorInicial + (diferenca * ease));
+                elemento.textContent = valorAtual;
+
+                if (progresso < 1) {
+                    requestAnimationFrame(atualizar);
+                } else {
+                    elemento.textContent = valorFinal;
+                }
+            }
+
+            requestAnimationFrame(atualizar);
+        }
+
+        function atualizarEstatistica(id, valor) {
+            const elemento = document.getElementById(id);
+            if (!elemento) return;
+            elemento.classList.remove('stat-loading');
+            const valorNumerico = parseInt(valor);
+            if (!isNaN(valorNumerico) && valorNumerico >= 0) {
+                animarNumero(elemento, valorNumerico, 1500);
+            }
+        }
+
+        // ============================================================
+        // TEMPORADA MAIS RECENTE — busca a temporada com maior ano
+        // ============================================================
+        function carregarTemporadaRecente() {
+            db.collection('temporadas').orderBy('ano', 'desc').limit(1).onSnapshot((snapshot) => {
+                if (snapshot.empty) {
+                    document.getElementById('titulo-temporada-atual').textContent = 'Nenhuma temporada';
+                    ['stat-temp-edicoes', 'stat-temp-jogadores', 'stat-temp-partidas', 'stat-temp-gols'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) { el.textContent = '0'; el.classList.remove('stat-loading'); }
+                    });
+                    return;
+                }
+
+                const temporada = snapshot.docs[0].data();
+                const temporadaId = snapshot.docs[0].id;
+                const ano = temporada.ano || '—';
+                const nome = temporada.nome || '';
+
+                document.getElementById('titulo-temporada-atual').textContent = nome || `TEMPORADA ${ano}`;
+
+                // Buscar edições dessa temporada
+                db.collection('edicoes').where('temporadaId', '==', temporadaId).onSnapshot((edicoesSnap) => {
+                    let jogadoresSet = new Set();
+                    let totalPartidas = 0;
+                    let totalGols = 0;
+                    const numEdicoes = edicoesSnap.size;
+
+                    edicoesSnap.forEach((doc) => {
+                        const ed = doc.data();
+                        if (ed.jogadores && Array.isArray(ed.jogadores)) {
+                            ed.jogadores.forEach(j => j.id && jogadoresSet.add(j.id));
+                        }
+                        totalPartidas += parseInt(ed.totalPartidas) || 0;
+                        totalGols += parseInt(ed.totalGols) || 0;
+                    });
+
+                    atualizarEstatistica('stat-temp-edicoes', numEdicoes);
+                    atualizarEstatistica('stat-temp-jogadores', jogadoresSet.size);
+                    atualizarEstatistica('stat-temp-partidas', totalPartidas);
+                    atualizarEstatistica('stat-temp-gols', totalGols);
+                }, (error) => {
+                    console.warn('Erro ao carregar edições da temporada:', error.message);
+                    ['stat-temp-edicoes', 'stat-temp-jogadores', 'stat-temp-partidas', 'stat-temp-gols'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.classList.remove('stat-loading');
+                    });
+                });
+            }, (error) => {
+                console.warn('Erro ao carregar temporada recente:', error.message);
+                document.getElementById('titulo-temporada-atual').textContent = 'Erro ao carregar';
+                ['stat-temp-edicoes', 'stat-temp-jogadores', 'stat-temp-partidas', 'stat-temp-gols'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.remove('stat-loading');
+                });
+            });
+        }
+
+        // ============================================================
+        // ESTATÍSTICAS PES — temporada mais recente do banco do PES
+        // ============================================================
+        function carregarTemporadaPes() {
+            pesDb.collection('temporadas').orderBy('ano', 'desc').limit(1).onSnapshot((snapshot) => {
+                if (snapshot.empty) {
+                    document.getElementById('titulo-pes-temporada').textContent = 'Nenhuma temporada';
+                    ['stat-pes-edicoes', 'stat-pes-partidas', 'stat-pes-jogadores', 'stat-pes-gols'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) { el.textContent = '0'; el.classList.remove('stat-loading'); }
+                    });
+                    return;
+                }
+
+                const temporada = snapshot.docs[0].data();
+                const temporadaId = snapshot.docs[0].id;
+                const ano = temporada.ano || '—';
+                const nome = temporada.nome || '';
+
+                document.getElementById('titulo-pes-temporada').textContent = nome || `TEMPORADA ${ano}`;
+
+                pesDb.collection('edicoes').where('temporadaId', '==', temporadaId).onSnapshot((edicoesSnap) => {
+                    let jogadoresSet = new Set();
+                    let totalPartidas = 0;
+                    let totalGols = 0;
+                    const numEdicoes = edicoesSnap.size;
+
+                    edicoesSnap.forEach((doc) => {
+                        const ed = doc.data();
+                        if (ed.jogadores && Array.isArray(ed.jogadores)) {
+                            ed.jogadores.forEach(j => j.id && jogadoresSet.add(j.id));
+                        }
+                        totalPartidas += parseInt(ed.totalPartidas) || 0;
+                        totalGols += parseInt(ed.totalGols) || 0;
+                    });
+
+                    atualizarEstatistica('stat-pes-edicoes', numEdicoes);
+                    atualizarEstatistica('stat-pes-partidas', totalPartidas);
+                    atualizarEstatistica('stat-pes-jogadores', jogadoresSet.size);
+                    atualizarEstatistica('stat-pes-gols', totalGols);
+                }, (error) => {
+                    console.warn('Erro ao carregar edições PES da temporada:', error.message);
+                    ['stat-pes-edicoes', 'stat-pes-partidas', 'stat-pes-jogadores', 'stat-pes-gols'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.classList.remove('stat-loading');
+                    });
+                });
+            }, (error) => {
+                console.warn('Erro ao carregar temporada PES recente:', error.message);
+                document.getElementById('titulo-pes-temporada').textContent = 'Erro ao carregar';
+                ['stat-pes-partidas', 'stat-pes-jogadores', 'stat-pes-gols'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.remove('stat-loading');
+                });
+            });
+        }
+
+        // ============================================================
+        // ESTATÍSTICAS GERAIS (ALL-TIME)
+        // ============================================================
+        db.collection('edicoes').onSnapshot((snapshot) => {
+            atualizarEstatistica('stat-edicoes', snapshot.size);
+        }, (error) => {
+            console.warn('Erro ao carregar edições:', error.message);
+            const el = document.getElementById('stat-edicoes');
+            if (el) el.classList.remove('stat-loading');
+        });
+
+        db.collection('jogadores').onSnapshot((snapshot) => {
+            atualizarEstatistica('stat-jogadores', snapshot.size);
+        }, (error) => {
+            console.warn('Erro ao carregar jogadores:', error.message);
+            const el = document.getElementById('stat-jogadores');
+            if (el) el.classList.remove('stat-loading');
+        });
+
+        db.collection('edicoes').onSnapshot((snapshot) => {
+            let totalPartidas = 0;
+            let totalGols = 0;
+            snapshot.forEach((doc) => {
+                const dados = doc.data();
+                if (dados.totalPartidas !== undefined) {
+                    totalPartidas += parseInt(dados.totalPartidas) || 0;
+                }
+                if (dados.totalGols !== undefined) {
+                    totalGols += parseInt(dados.totalGols) || 0;
+                }
+            });
+            atualizarEstatistica('stat-jogos', totalPartidas);
+            atualizarEstatistica('stat-gols', totalGols);
+        }, (error) => {
+            console.warn('Erro ao calcular total de jogos:', error.message);
+            const el1 = document.getElementById('stat-jogos');
+            const el2 = document.getElementById('stat-gols');
+            if (el1) el1.classList.remove('stat-loading');
+            if (el2) el2.classList.remove('stat-loading');
+        });
+
+        // Iniciar carregamento da temporada mais recente
+        carregarTemporadaRecente();
+        carregarTemporadaPes();
+    </script>
+
+    <script>
+        const btnMenu = document.getElementById('btnMenu');
+        const menuDropdown = document.getElementById('menuDropdown');
+
+        function posicionarMenuNoPainel() {
+            const painel = document.querySelector('.painel');
+            if (!painel) return;
+            if (window.innerWidth <= 600) {
+                btnMenu.style.right = '10px';
+                btnMenu.style.top = '10px';
+                menuDropdown.style.right = '10px';
+                menuDropdown.style.top = '64px';
+                return;
+            }
+            const rect = painel.getBoundingClientRect();
+            const right = (window.innerWidth - rect.right + 12) + 'px';
+            const topDesejado = rect.top + 12;
+            const topFinal = Math.max(topDesejado, 12);
+            btnMenu.style.right = right;
+            btnMenu.style.top = topFinal + 'px';
+            menuDropdown.style.right = right;
+            menuDropdown.style.top = (topFinal + 58) + 'px';
+        }
+
+        window.addEventListener('load', posicionarMenuNoPainel);
+        window.addEventListener('resize', posicionarMenuNoPainel);
+        window.addEventListener('scroll', posicionarMenuNoPainel);
+
+        function toggleMenu() {
+            const aberto = menuDropdown.style.display === 'flex';
+            menuDropdown.style.display = aberto ? 'none' : 'flex';
+            btnMenu.classList.toggle('aberto', !aberto);
+        }
+
+        btnMenu.addEventListener('click', function(e) {
+            e.stopPropagation();
+            toggleMenu();
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!menuDropdown.contains(e.target)) {
+                menuDropdown.style.display = 'none';
+                btnMenu.classList.remove('aberto');
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === ' ' || e.key === 'Spacebar') {
+                const alvo = document.activeElement;
+                if (alvo && (alvo.tagName === 'INPUT' || alvo.tagName === 'TEXTAREA' || alvo.tagName === 'SELECT')) {
+                    return;
+                }
+                e.preventDefault();
+                toggleMenu();
+            }
+        });
+    </script>
+
+</body>
+</html>
