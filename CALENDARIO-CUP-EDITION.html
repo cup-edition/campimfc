@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="https://cup-edition.github.io/sistema-inscricoes/CUP%20EDITION.png">
+<title>CUP EDITION | CALENDÁRIO</title>
+<style>
+  :root {
+    --fundo: #0b1220;
+    --cartao: #ffffff;
+    --texto: #101828;
+    --suave: #667085;
+    --amarelo: #ffe600;
+    --ciano: #17e9ff;
+    --borda: #e4e7ec;
+    --vermelho: #c8102e;
+    --sombra: 0 18px 40px rgba(0, 0, 0, .35);
+    --raio: 18px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 28px 14px 36px;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    color: var(--texto);
+    background:
+      radial-gradient(circle at 15% 0%, rgba(23, 233, 255, .22), transparent 34%),
+      radial-gradient(circle at 90% 8%, rgba(255, 230, 0, .20), transparent 32%),
+      var(--fundo);
+  }
+
+  .pagina {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  /* Cabeçalho */
+  .cabecalho {
+    background: linear-gradient(135deg, var(--amarelo), #ffc400);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+    padding: 14px 24px 12px;
+    text-align: center;
+  }
+  .cabecalho h1 {
+    margin: 0;
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 900;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+  }
+  .cabecalho .subtitulo {
+    margin: 5px 0 0;
+    font-size: clamp(15px, 2.6vw, 21px);
+    font-weight: 800;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #7a2b00;
+  }
+  .cabecalho .temporada-atual {
+    display: inline-block;
+    margin-left: 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(11, 18, 32, .92);
+    color: var(--amarelo);
+    font-size: .72em;
+    letter-spacing: 1.5px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .cabecalho .temporada-atual:empty { display: none; }
+
+  /* Seções */
+  .secao {
+    background: var(--cartao);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+    padding: 24px;
+    margin-top: 22px;
+  }
+  .secao-titulo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 18px;
+    font-size: clamp(19px, 3vw, 25px);
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+  .secao-titulo::before {
+    content: "";
+    width: 8px;
+    height: 28px;
+    border-radius: 4px;
+    background: linear-gradient(var(--amarelo), var(--ciano));
+    flex-shrink: 0;
+  }
+  .logo-secao {
+    height: 38px;
+    width: auto;
+    max-width: 170px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .secao-titulo .tag {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #075985;
+    background: #e0faff;
+    border: 1px solid #a5f3fc;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Lista de edições */
+  .edicoes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .edicoes li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: #f8fdff;
+    border: 1px solid var(--borda);
+    border-left: 6px solid var(--ciano);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+  .edicoes li:hover { border-color: #9be9f5; }
+  .edicoes .numero {
+    min-width: 54px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 900;
+    color: #0369a1;
+    background: #e0faff;
+    border-radius: 10px;
+    padding: 7px 4px;
+  }
+  .edicoes .nome {
+    font-size: clamp(16px, 2.6vw, 21px);
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .edicoes .horario {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .6px;
+    color: #fff;
+    background: #101828;
+    padding: 7px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .edicoes .dia-data {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    font-weight: inherit;
+    cursor: pointer;
+    border-radius: 6px;
+  }
+  .edicoes .dia-data:hover { text-decoration: underline; }
+  .edicoes .dia-data:focus-visible { outline: 2px solid var(--ciano); outline-offset: 2px; }
+  .calendario-fundo {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 16px;
+  }
+  .calendario-caixa {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+    width: 100%;
+    max-width: 340px;
+    padding: 18px;
+    color: var(--texto);
+  }
+  .calendario-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .calendario-titulo {
+    font-size: 17px;
+    font-weight: 900;
+    text-transform: capitalize;
+  }
+  .cal-nav {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--borda);
+    background: #f8fdff;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+    color: #0369a1;
+    flex-shrink: 0;
+  }
+  .cal-nav:hover { background: #e0faff; }
+  .cal-semana, .cal-dias {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    text-align: center;
+  }
+  .cal-semana {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--suave);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .cal-dia {
+    aspect-ratio: 1;
+    border: 1px solid transparent;
+    background: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--texto);
+    padding: 0;
+  }
+  .cal-dia:hover { background: #e0faff; }
+  .cal-dia.sabado { background: #ecfeff; border-color: #a5f3fc; color: #0369a1; }
+  .cal-dia.selecionado { background: var(--vermelho); border-color: var(--vermelho); color: #fff; }
+  .cal-dia.hoje {
+    background: #2563eb;
+    border-color: #1d4ed8;
+    color: #fff;
+    box-shadow: inset 0 0 0 2px #fff;
+  }
+  .cal-dia.hoje.selecionado {
+    background: var(--vermelho);
+    border-color: var(--vermelho);
+  }
+  .cal-dia.vazio { visibility: hidden; }
+  .cal-fechar {
+    margin-top: 14px;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #101828;
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Times da 44ª */
+  .times {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 14px;
+  }
+  .time {
+    container-type: inline-size;
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    padding: 18px 14px 16px;
+    text-align: center;
+    background: linear-gradient(180deg, #ffffff, #f8fdff);
+  }
+  .time .rotulo {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--suave);
+    text-transform: uppercase;
+  }
+  .time h3 {
+    margin: 4px 0 14px;
+    font-size: 17px;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+  .time ul {
+    position: relative;
+    list-style: none;
+    width: fit-content;
+    max-width: 100%;
+    margin: 16px auto 0;
+    padding: 12px 0 0;
+    display: grid;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .time ul::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100cqw;
+    border-top: 2px dashed #98a2b3;
+  }
+  .time ul li {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .jogador-foto {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--borda);
+    flex-shrink: 0;
+    background: #eef2f6;
+  }
+  .time .vazio { color: var(--suave); font-weight: 600; font-style: italic; }
+
+  /* Logos dos times */
+  .logo-time {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 10px rgba(16, 24, 40, .25));
+  }
+  .logo-time.pequeno {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+  }
+
+  /* Rodadas */
+  .rodadas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 14px;
+  }
+  .rodada {
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .rodada h3 {
+    margin: 0;
+    padding: 11px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    background: #101828;
+    color: var(--amarelo);
+  }
+  .confronto {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+  .confronto + .confronto { border-top: 1px solid var(--borda); }
+  .confronto .lado {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 38%;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .confronto .x {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--vermelho);
+  }
+
+  /* Rodapé */
+  .rodape {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, .65);
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 560px) {
+    body { padding: 16px 10px 24px; }
+    .secao { padding: 18px 14px; }
+    .edicoes .horario { margin-left: 0; }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      padding: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .secao, .cabecalho { box-shadow: none; }
+    .rodape { color: #667085; }
+  }
+</style>
+</head>
+<body>
+  <main class="pagina">
+
+    <header class="cabecalho">
+      <h1>Calendário Cup Edition</h1>
+      <p class="subtitulo"><span id="temporadaAtual" class="temporada-atual"></span></p>
+    </header>
+
+    <section class="secao" aria-labelledby="titulo-campim">
+      <h2 class="secao-titulo" id="titulo-campim"><img class="logo-secao" src="https://cup-edition.github.io/sistema-inscricoes/CUP%20EDITION%20CAMPIM%20FC.png" alt="Campim FC">Campim FC <span class="tag">Sábado • 17h</span></h2>
+      <ol class="edicoes">
+        <li><span class="numero">--ª</span><span class="nome">Cup Edition Campim FC</span><span class="horario"><button type="button" class="dia-data" title="Clique para escolher o dia no calendário">Sábado</button> • <span class="hora-editavel">17h</span></span></li>
+        <li><span class="numero">--ª</span><span class="nome">Cup Edition Campim FC</span><span class="horario"><button type="button" class="dia-data" title="Clique para escolher o dia no calendário">Sábado</button> • <span class="hora-editavel">17h</span></span></li>
+        <li><span class="numero">--ª</span><span class="nome">Cup Edition Campim FC</span><span class="horario"><button type="button" class="dia-data" title="Clique para escolher o dia no calendário">Sábado</button> • <span class="hora-editavel">17h</span></span></li>
+        <li><span class="numero">--ª</span><span class="nome">Cup Edition Campim FC</span><span class="horario"><button type="button" class="dia-data" title="Clique para escolher o dia no calendário">Sábado</button> • <span class="hora-editavel">17h</span></span></li>
+      </ol>
+    </section>
+
+    <section class="secao" aria-labelledby="titulo-times">
+      <h2 class="secao-titulo" id="titulo-times"><span id="tituloTimesEdicao">--ª Cup Edition — Times</span> <span class="tag">Campim FC</span></h2>
+      <div class="times">
+        <article class="time">
+          <div class="rotulo">Time 1</div>
+          <h3>Barcelona</h3>
+          <img class="logo-time" src="https://cup-edition.github.io/sorteio-nomes/BARCELONA.png" alt="Barcelona">
+          <ul><li class="vazio">CARREGANDO JOGADORES</li></ul>
+        </article>
+        <article class="time">
+          <div class="rotulo">Time 2</div>
+          <h3>Real Madrid</h3>
+          <img class="logo-time" src="https://cup-edition.github.io/sorteio-nomes/REAL%20MADRID.png" alt="Real Madrid">
+          <ul><li class="vazio">CARREGANDO JOGADORES</li></ul>
+        </article>
+        <article class="time">
+          <div class="rotulo">Time 3</div>
+          <h3>PSG</h3>
+          <img class="logo-time" src="https://cup-edition.github.io/sorteio-nomes/PSG.png" alt="PSG">
+          <ul><li class="vazio">CARREGANDO JOGADORES</li></ul>
+        </article>
+        <article class="time">
+          <div class="rotulo">Time 4</div>
+          <h3>Liverpool</h3>
+          <img class="logo-time" src="https://cup-edition.github.io/sorteio-nomes/LIVERPOOL.png" alt="Liverpool">
+          <ul><li class="vazio">CARREGANDO JOGADORES</li></ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="titulo-rodadas">
+      <h2 class="secao-titulo" id="titulo-rodadas">Rodadas <span class="tag" id="tagRodadasEdicao">--ª Cup Edition</span></h2>
+      <div class="rodadas">
+        <article class="rodada">
+          <h3>1ª Rodada</h3>
+          <div class="confronto">
+            <span class="lado"><img class="logo-time pequeno" src="https://cup-edition.github.io/sorteio-nomes/BARCELONA.png" alt="Barcelona">Barcelona</span>
+            <span class="x">X</span>
+            <span class="lado"><img class="logo-time pequeno" src="https://cup-edition.github.io/sorteio-nomes/PSG.png" alt="PSG">PSG</span>
+          </div>
+          <div class="confronto">
+            <span class="lado"><img class="logo-time pequeno" src="https://cup-edition.github.io/sorteio-nomes/REAL%20MADRID.png" alt="Real Madrid">Real Madrid</span>
+            <span class="x">X</span>
+            <span class="lado"><img class="logo-time pequeno" src="https://cup-edition.github.io/sorteio-nomes/LIVERPOOL.png" alt="Liverpool">Liverpool</span>
+          </div>
+        </article>
+
+        <article class="rodada">
+          <h3>2ª Rodada</h3>
+          <div class="confronto">
+            <span class="lado"><img class="logo-time pequeno" src="https://cup-edition.github.io/sorteio-nomes/BARCELONA.png" alt="Barcelona">Barcelona</span>
+            <span class="x">X</span>
+            <span class="lado"><img class="logo-time pequeno" src="https://cup-edition.github.io/sorteio-nomes/LIVERPOOL.png" alt="Liverpool">Liverpool</span>
+          </div>
+          <div class="confronto">
+            <span class="lado"><img class="logo-time pequeno" src="https://cup-edition.github.io/sorteio-nomes/REAL%20MADRID.png" alt="Real Madrid">Real Madrid</span>
+            <span class="x">X</span>
+            <span class="lado"><img class="logo-time pequeno" src="https://cup-edition.github.io/sorteio-nomes/PSG.png" alt="PSG">PSG</span>
+          </div>
+        </article>
+
+        <article class="rodada">
+          <h3>3ª Rodada</h3>
+          <div class="confronto">
+            <span class="lado"><img class="logo-time pequeno" src="https://cup-edition.github.io/sorteio-nomes/BARCELONA.png" alt="Barcelona">Barcelona</span>
+            <span class="x">X</span>
+            <span class="lado"><img class="logo-time pequeno" src="https://cup-edition.github.io/sorteio-nomes/REAL%20MADRID.png" alt="Real Madrid">Real Madrid</span>
+          </div>
+          <div class="confronto">
+            <span class="lado"><img class="logo-time pequeno" src="https://cup-edition.github.io/sorteio-nomes/PSG.png" alt="PSG">PSG</span>
+            <span class="x">X</span>
+            <span class="lado"><img class="logo-time pequeno" src="https://cup-edition.github.io/sorteio-nomes/LIVERPOOL.png" alt="Liverpool">Liverpool</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="titulo-pes">
+      <h2 class="secao-titulo" id="titulo-pes"><img class="logo-secao" src="https://cup-edition.github.io/campimfc/CUP%20EDITION%20PES.png" alt="PES">PES <span class="tag">Sábado • 14h</span></h2>
+      <ol class="edicoes">
+        <li><span class="numero">--ª</span><span class="nome">Cup Edition PES</span><span class="horario"><button type="button" class="dia-data" title="Clique para escolher o dia no calendário">Sábado</button> • <span class="hora-editavel">14h</span></span></li>
+        <li><span class="numero">--ª</span><span class="nome">Cup Edition PES</span><span class="horario"><button type="button" class="dia-data" title="Clique para escolher o dia no calendário">Sábado</button> • <span class="hora-editavel">14h</span></span></li>
+        <li><span class="numero">--ª</span><span class="nome">Cup Edition PES</span><span class="horario"><button type="button" class="dia-data" title="Clique para escolher o dia no calendário">Sábado</button> • <span class="hora-editavel">14h</span></span></li>
+        <li><span class="numero">--ª</span><span class="nome">Cup Edition PES</span><span class="horario"><button type="button" class="dia-data" title="Clique para escolher o dia no calendário">Sábado</button> • <span class="hora-editavel">14h</span></span></li>
+      </ol>
+    </section>
+
+    <p class="rodape">Cup Edition 2026</p>
+  </main>
+  <div id="calendarioSeletor" class="calendario-fundo">
+    <div class="calendario-caixa" role="dialog" aria-label="Escolha o dia">
+      <div class="calendario-topo">
+        <button type="button" class="cal-nav" id="calAnterior" aria-label="Mês anterior">&#8249;</button>
+        <div class="calendario-titulo" id="calTitulo"></div>
+        <button type="button" class="cal-nav" id="calProximo" aria-label="Próximo mês">&#8250;</button>
+      </div>
+      <div class="cal-semana"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+      <div class="cal-dias" id="calDias"></div>
+      <button type="button" class="cal-fechar" id="calFechar">Fechar</button>
+    </div>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <script>
+    (function () {
+      var calendario = document.getElementById('calendarioSeletor');
+      var calTitulo = document.getElementById('calTitulo');
+      var calDias = document.getElementById('calDias');
+      var botaoAtual = null;
+      var indiceAtual = -1;
+      var anoVisivel = 2026;
+      var mesVisivel = 0;
+      var diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      var meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+      function formatarData(iso) {
+        var p = iso.split('-').map(Number);
+        var d = new Date(p[0], p[1] - 1, p[2]);
+        var dia = ('0' + p[2]).slice(-2);
+        var mes = ('0' + p[1]).slice(-2);
+        return diasSemana[d.getDay()] + ', ' + dia + '/' + mes + '/' + p[0];
+      }
+
+      function montarCalendario() {
+        calTitulo.textContent = meses[mesVisivel] + ' ' + anoVisivel;
+        var inicio = new Date(anoVisivel, mesVisivel, 1).getDay();
+        var totalDias = new Date(anoVisivel, mesVisivel + 1, 0).getDate();
+        var html = '';
+        var hoje = new Date();
+        for (var b = 0; b < inicio; b++) html += '<span class="cal-dia vazio"></span>';
+        for (var dia = 1; dia <= totalDias; dia++) {
+          var data = new Date(anoVisivel, mesVisivel, dia);
+          var iso = anoVisivel + '-' + ('0' + (mesVisivel + 1)).slice(-2) + '-' + ('0' + dia).slice(-2);
+          var ehHoje = data.getFullYear() === hoje.getFullYear() && data.getMonth() === hoje.getMonth() && data.getDate() === hoje.getDate();
+          var classe = 'cal-dia' + (data.getDay() === 6 ? ' sabado' : '') + ((botaoAtual && botaoAtual.dataset.data === iso) ? ' selecionado' : '') + (ehHoje ? ' hoje' : '');
+          html += '<button type="button" class="' + classe + '" data-iso="' + iso + '">' + dia + '</button>';
+        }
+        calDias.innerHTML = html;
+        calDias.querySelectorAll('.cal-dia[data-iso]').forEach(function (botao) {
+          botao.addEventListener('click', function () {
+            var iso = botao.getAttribute('data-iso');
+            if (botaoAtual) {
+              botaoAtual.textContent = formatarData(iso);
+              botaoAtual.dataset.data = iso;
+              var numeroEl = document.querySelectorAll('.edicoes .numero')[indiceAtual];
+              var numeroAtual = numeroEl ? parseInt(numeroEl.textContent, 10) : null;
+              if (numeroAtual && window.salvarDataNoBanco) window.salvarDataNoBanco(indiceAtual, numeroAtual, iso);
+            }
+            fecharCalendario();
+          });
+        });
+      }
+
+      function abrirCalendario(btn, i) {
+        botaoAtual = btn;
+        indiceAtual = i;
+        var base = btn.dataset.data ? btn.dataset.data.split('-').map(Number) : null;
+        var hoje = new Date();
+        anoVisivel = base ? base[0] : hoje.getFullYear();
+        mesVisivel = base ? base[1] - 1 : hoje.getMonth();
+        montarCalendario();
+        calendario.style.display = 'flex';
+      }
+
+      function fecharCalendario() { calendario.style.display = 'none'; }
+
+      var botoesData = document.querySelectorAll('.edicoes .dia-data');
+
+      function isoDeData(d) {
+        return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      }
+      function proximoSabado(hoje) {
+        var d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+        while (d.getDay() !== 6) d.setDate(d.getDate() + 1);
+        return d;
+      }
+      function adicionarDias(data, dias) {
+        var d = new Date(data.getFullYear(), data.getMonth(), data.getDate());
+        d.setDate(d.getDate() + dias);
+        return d;
+      }
+
+      // Pré-seleção inicial em sábados sequenciais (+7 dias) por grupo, até o
+      // Realtime Database / última edição do banco aplicarem as datas definitivas.
+      for (var g = 0; g < botoesData.length; g += 4) {
+        var ancora = proximoSabado(new Date());
+        for (var k = g; k < Math.min(g + 4, botoesData.length); k++) {
+          var btnGrupo = botoesData[k];
+          var isoPadrao = isoDeData(adicionarDias(ancora, (k - g) * 7));
+          btnGrupo.textContent = formatarData(isoPadrao);
+          btnGrupo.dataset.data = isoPadrao;
+        }
+      }
+
+      botoesData.forEach(function (btn, i) {
+        btn.addEventListener('click', function () { abrirCalendario(btn, i); });
+      });
+
+      document.getElementById('calAnterior').addEventListener('click', function () {
+        mesVisivel--;
+        if (mesVisivel < 0) { mesVisivel = 11; anoVisivel--; }
+        montarCalendario();
+      });
+      document.getElementById('calProximo').addEventListener('click', function () {
+        mesVisivel++;
+        if (mesVisivel > 11) { mesVisivel = 0; anoVisivel++; }
+        montarCalendario();
+      });
+      document.getElementById('calFechar').addEventListener('click', fecharCalendario);
+      calendario.addEventListener('click', function (e) { if (e.target === calendario) fecharCalendario(); });
+    })();
+  </script>
+  <script>
+    // ===== ATUALIZAÇÃO AUTOMÁTICA PELOS BANCOS (somente leitura) =====
+    (function () {
+      var configCampim = {
+        apiKey: "AIzaSyAR--VWkuPUBzKtJlEHPXnwBwbapB8JY_w",
+        authDomain: "sistema-inscricoes-e9241.firebaseapp.com",
+        databaseURL: "https://sistema-inscricoes-e9241-default-rtdb.firebaseio.com",
+        projectId: "sistema-inscricoes-e9241",
+        storageBucket: "sistema-inscricoes-e9241.firebasestorage.app",
+        messagingSenderId: "232618438422",
+        appId: "1:232618438422:web:1c62103b2169e64e862a37"
+      };
+      var configPes = {
+        apiKey: "AIzaSyA6ozmGZgsNYsNjCtpoaT9J3OY8t6hdUkc",
+        authDomain: "sistema-pes-d7794.firebaseapp.com",
+        projectId: "sistema-pes-d7794",
+        storageBucket: "sistema-pes-d7794.firebasestorage.app",
+        messagingSenderId: "110858256169",
+        appId: "1:110858256169:web:b5cdcee911b0b2d7954138"
+      };
+
+      var dbCampim, dbPes, rtdbCampim;
+      try {
+        firebase.initializeApp(configCampim, 'campim');
+        firebase.initializeApp(configPes, 'pes');
+        dbCampim = firebase.app('campim').firestore();
+        dbPes = firebase.app('pes').firestore();
+        rtdbCampim = firebase.app('campim').database();
+      } catch (e) {
+        console.warn('Firebase indisponível, calendário segue com os valores da página:', e);
+        return;
+      }
+
+      // Salva a data escolhida somente no Realtime Database (nó calendario/datas, sem tocar nos dados dos ADM),
+      // identificada pelo número da edição — vale em qualquer navegador/dispositivo.
+      window.salvarDataNoBanco = function (idx, numero, iso) {
+        try {
+          var ramo = idx < 4 ? 'campim' : 'pes';
+          rtdbCampim.ref('calendario/datas/' + ramo + '/' + numero).set(iso)
+            .catch(function (err) { console.warn('Não salvou a data no Realtime Database:', err); });
+        } catch (e) {
+          console.warn('Não salvou a data no Realtime Database:', e);
+        }
+      };
+
+      var numerosEls = document.querySelectorAll('.edicoes .numero');
+      var botoesEls = document.querySelectorAll('.edicoes .dia-data');
+      var subtitulo = document.querySelector('.cabecalho .subtitulo');
+      var temporadaAtualEl = document.getElementById('temporadaAtual');
+      var tituloTimesEl = document.getElementById('tituloTimesEdicao');
+      var tagRodadasEl = document.getElementById('tagRodadasEdicao');
+      var diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+      function formatarData(iso) {
+        var p = iso.split('-').map(Number);
+        var d = new Date(p[0], p[1] - 1, p[2]);
+        return diasSemana[d.getDay()] + ', ' + ('0' + p[2]).slice(-2) + '/' + ('0' + p[1]).slice(-2) + '/' + p[0];
+      }
+      function isoDeData(d) {
+        return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      }
+      function adicionarDias(data, dias) {
+        var d = new Date(data.getFullYear(), data.getMonth(), data.getDate());
+        d.setDate(d.getDate() + dias);
+        return d;
+      }
+      function dataDaEdicao(valor) {
+        if (!valor) return null;
+        var texto = String(valor).trim();
+        var m = texto.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+        m = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+        if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+        return null;
+      }
+
+      function aplicarGrupo(inicio, proximoNumero, ultimaData, datasRtdb) {
+        if (inicio === 0) {
+          if (tituloTimesEl) tituloTimesEl.textContent = proximoNumero + 'ª Cup Edition — Times';
+          if (tagRodadasEl) tagRodadasEl.textContent = proximoNumero + 'ª Cup Edition';
+        }
+        for (var i = 0; i < 4; i++) {
+          var idx = inicio + i;
+          var numEl = numerosEls[idx];
+          if (numEl) numEl.textContent = (proximoNumero + i) + 'ª';
+          var btn = botoesEls[idx];
+          if (!btn) continue;
+          var manual = null;
+          if (datasRtdb && datasRtdb[String(proximoNumero + i)]) manual = datasRtdb[String(proximoNumero + i)];
+          if (manual) {
+            btn.dataset.data = manual;
+            btn.textContent = formatarData(manual);
+            continue;
+          }
+          if (ultimaData) {
+            var iso = isoDeData(adicionarDias(ultimaData, 7 * (i + 1)));
+            btn.dataset.data = iso;
+            btn.textContent = formatarData(iso);
+          }
+        }
+      }
+
+      function anoDeTemporada(t) {
+        var m = String((t && t.nome) || (t && t.ano) || '').match(/\d{4}/);
+        return m ? parseInt(m[0], 10) : 0;
+      }
+      function aplicarTemporadas(docs) {
+        if (!subtitulo) return;
+        var lista = docs.map(function (d) { return d.data(); });
+        var ativa = null;
+        for (var i = 0; i < lista.length; i++) {
+          if (lista[i].status === 'em_andamento') { ativa = lista[i]; break; }
+        }
+        if (!ativa) {
+          lista.sort(function (a, b) { return anoDeTemporada(b) - anoDeTemporada(a); });
+          ativa = lista[0];
+        }
+        if (temporadaAtualEl) {
+          var nomeTemporada = (ativa && (ativa.nome || ativa.ano)) || '';
+          temporadaAtualEl.textContent = nomeTemporada;
+        }
+      }
+
+      function ligar(db, inicio, ramo) {
+        var proximoNumero = null;
+        var ultimaData = null;
+        var datasRtdb = {};
+        function reaplicar() {
+          if (proximoNumero) aplicarGrupo(inicio, proximoNumero, ultimaData, datasRtdb);
+        }
+        db.collection('edicoes').onSnapshot(function (snap) {
+          var ultima = null;
+          snap.docs.forEach(function (doc) {
+            var e = doc.data();
+            var n = Number(e.numero);
+            if (Number.isFinite(n) && n > 0 && (!ultima || n > Number(ultima.numero))) ultima = e;
+          });
+          proximoNumero = ultima ? Number(ultima.numero) + 1 : 1;
+          ultimaData = ultima ? dataDaEdicao(ultima.dataEdicao) : null;
+          reaplicar();
+        }, function (err) { console.warn('Sem leitura de edicoes:', err); });
+        try {
+          rtdbCampim.ref('calendario/datas/' + ramo).on('value', function (snap) {
+            datasRtdb = snap.val() || {};
+            reaplicar();
+          }, function (err) { console.warn('Sem leitura das datas do Realtime Database:', err); });
+        } catch (e) {
+          console.warn('Sem leitura das datas do Realtime Database:', e);
+        }
+        db.collection('temporadas').onSnapshot(function (snap) {
+          aplicarTemporadas(snap.docs);
+        }, function (err) { console.warn('Sem leitura de temporadas:', err); });
+      }
+
+      ligar(dbCampim, 0, 'campim');
+      ligar(dbPes, 4, 'pes');
+
+      // Jogadores dos times — mesmo critério do ADM do Campim:
+      // jogadores cujo timeId é o do time, na ordem em que foram vinculados.
+      var timesBanco = null;
+      var jogadoresBanco = null;
+
+      function normalizarNome(texto) {
+        return String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      }
+
+      function renderizarJogadoresCampim() {
+        if (!timesBanco || !jogadoresBanco) return;
+        var porTime = {};
+        jogadoresBanco.forEach(function (j) {
+          if (!j.timeId) return;
+          if (!porTime[j.timeId]) porTime[j.timeId] = [];
+          porTime[j.timeId].push(j);
+        });
+        Object.keys(porTime).forEach(function (tid) {
+          porTime[tid].sort(function (a, b) {
+            var at = a.vinculadoEm ? (a.vinculadoEm.seconds || 0) : null;
+            var bt = b.vinculadoEm ? (b.vinculadoEm.seconds || 0) : null;
+            if (at != null && bt != null) return at - bt;
+            if (at != null) return -1;
+            if (bt != null) return 1;
+            return 0;
+          });
+        });
+        document.querySelectorAll('.times .time').forEach(function (card) {
+          var nomeEl = card.querySelector('h3');
+          var listaEl = card.querySelector('ul');
+          if (!nomeEl || !listaEl) return;
+          var chave = normalizarNome(nomeEl.textContent);
+          var timeBanco = null;
+          timesBanco.forEach(function (t) {
+            if (normalizarNome(t.nome) === chave) timeBanco = t;
+          });
+          var jogadores = timeBanco ? (porTime[timeBanco.id] || []) : [];
+          listaEl.innerHTML = '';
+          if (jogadores.length) {
+            jogadores.forEach(function (j) {
+              var li = document.createElement('li');
+              if (typeof j.foto === 'string' && (j.foto.startsWith('http') || j.foto.startsWith('data:'))) {
+                var img = document.createElement('img');
+                img.className = 'jogador-foto';
+                img.src = j.foto;
+                img.alt = j.nome;
+                img.loading = 'lazy';
+                li.appendChild(img);
+              }
+              var nomeSpan = document.createElement('span');
+              nomeSpan.textContent = j.nome;
+              li.appendChild(nomeSpan);
+              listaEl.appendChild(li);
+            });
+          } else {
+            var liVazio = document.createElement('li');
+            liVazio.className = 'vazio';
+            liVazio.textContent = 'sem jogadores vinculados';
+            listaEl.appendChild(liVazio);
+          }
+        });
+      }
+
+      dbCampim.collection('times').onSnapshot(function (snap) {
+        timesBanco = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+        renderizarJogadoresCampim();
+      }, function (err) { console.warn('Sem leitura de times:', err); });
+      dbCampim.collection('jogadores').onSnapshot(function (snap) {
+        jogadoresBanco = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+        renderizarJogadoresCampim();
+      }, function (err) { console.warn('Sem leitura de jogadores:', err); });
+    })();
+  </script>
+</body>
+</html>
