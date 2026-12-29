@@ -3207,9 +3207,13 @@ function renderTimes() {
     const jogadoresDoTime = (() => {
       const todos = state.jogadores.filter(j => j.timeId === t.id);
       const comData = todos.filter(j => j.vinculadoEm).sort((a, b) => {
-        const aTime = a.vinculadoEm.seconds || a.vinculadoEm;
-        const bTime = b.vinculadoEm.seconds || b.vinculadoEm;
-        return aTime - bTime;
+        const tempoDeVinculo = (j) => {
+          const v = j.vinculadoEm;
+          if (typeof v.toMillis === 'function') return v.toMillis();
+          if (v instanceof Date) return v.getTime();
+          return (v.seconds || 0) * 1000 + Math.floor((v.nanoseconds || 0) / 1000000);
+        };
+        return tempoDeVinculo(a) - tempoDeVinculo(b);
       });
       const semData = todos.filter(j => !j.vinculadoEm);
       return comData.concat(semData);
