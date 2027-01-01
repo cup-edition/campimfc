@@ -5345,7 +5345,7 @@ function renderTemporadas() {
   
   el.innerHTML = temporadasOrdenadas.map(t => {
     const edicoesCount = state.edicoes.filter(e => e.temporadaId === t.id).length;
-    let imgHtml = t.imagem && (t.imagem.startsWith('http') || t.imagem.startsWith('data:')) ? `<img src="${t.imagem}" alt="${t.nome}">` : '<span class="fallback">🏆</span>';
+    let imgHtml = t.imagem && (t.imagem.startsWith('http') || t.imagem.startsWith('data:')) ? `<img src="${t.imagem}" alt="${t.nome}" title="Clique para trocar a imagem" style="cursor:pointer" onclick="trocarImagemTemporada('${t.id}')">` : `<span class="fallback" title="Clique para trocar a imagem" style="cursor:pointer" onclick="trocarImagemTemporada('${t.id}')">🏆</span>`;
     
     const statusAtual = t.status || 'em_andamento';
     
@@ -5397,6 +5397,36 @@ window.mudarStatusTemporada = async function(temporadaId, novoStatus) {
     console.error('Erro ao mudar status:', error);
     showToast('❌ Erro ao mudar status');
   }
+};
+
+window.trocarImagemTemporada = function(temporadaId) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.onchange = function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('⚠️ Por favor, selecione uma imagem');
+      return;
+    }
+    if (file.size > 500 * 1024) {
+      showToast('⚠️ Imagem muito grande! Máx 500KB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      try {
+        await fbUpdate('temporadas', temporadaId, { imagem: e.target.result });
+        showToast('✅ Imagem da temporada atualizada!');
+        refreshAll();
+      } catch (err) {
+        // fbUpdate já exibe o motivo do erro
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
 };
 
 window.visualizarEstatisticasTemporada = function(tempId) {
