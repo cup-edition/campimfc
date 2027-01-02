@@ -718,7 +718,7 @@
                 </div>
             </div>
 
-            <a href="https://cup-edition.github.io/campimfc/CUP-EDITION.html?tab=ATUAL" class="btn btn-outline"><span class="icon">🏆</span> CUP EDITION 2026</a>
+            <a href="https://cup-edition.github.io/campimfc/CUP-EDITION.html?tab=ATUAL" class="btn btn-outline"><span class="icon">🏆</span> <span id="texto-btn-cup-edition">CUP EDITION</span></a>
             <a href="https://cup-edition.github.io/campimfc/CALENDARIO-CUP-EDITION.html" class="btn btn-outline"><span class="icon">📅</span> CALENDÁRIO E TIMES</a>
 
             <div class="divisor"></div>
@@ -779,7 +779,7 @@
                 </div>
             </div>
 
-            <a href="https://cup-edition.github.io/campimfc/CUP-EDITION-PES.html?tab=ATUAL" class="btn btn-outline"><span class="icon">🏆</span> CUP EDITION PES 2026</a>
+            <a href="https://cup-edition.github.io/campimfc/CUP-EDITION-PES.html?tab=ATUAL" class="btn btn-outline"><span class="icon">🏆</span> <span id="texto-btn-cup-edition-pes">CUP EDITION PES</span></a>
             <a href="https://cup-edition.github.io/campimfc/CUP-EDITION-PES.html?tab=TEMPORADAS" class="btn btn-outline"><span class="icon">📜</span> TODAS AS EDIÇÕES</a>
             <a href="https://cup-edition.github.io/campimfc/CUP-EDITION-PES.html?tab=CARREIRAS" class="btn btn-outline"><span class="icon">📊</span> CARREIRAS</a>
 
@@ -870,6 +870,13 @@
             }
         }
 
+        function atualizarAnoBotao(id, textoBase, titulo) {
+            const ano = (String(titulo || '').match(/\d{4}/) || [])[0];
+            if (!ano) return;
+            const elemento = document.getElementById(id);
+            if (elemento) elemento.textContent = `${textoBase} ${ano}`;
+        }
+
         // ============================================================
         // TEMPORADA MAIS RECENTE — busca a temporada com maior ano
         // ============================================================
@@ -889,7 +896,9 @@
                 const ano = temporada.ano || '—';
                 const nome = temporada.nome || '';
 
-                document.getElementById('titulo-temporada-atual').textContent = nome || `TEMPORADA ${ano}`;
+                const tituloTemporada = nome || `TEMPORADA ${ano}`;
+                document.getElementById('titulo-temporada-atual').textContent = tituloTemporada;
+                atualizarAnoBotao('texto-btn-cup-edition', 'CUP EDITION', tituloTemporada);
 
                 // Buscar edições dessa temporada
                 db.collection('edicoes').where('temporadaId', '==', temporadaId).onSnapshot((edicoesSnap) => {
@@ -947,7 +956,9 @@
                 const ano = temporada.ano || '—';
                 const nome = temporada.nome || '';
 
-                document.getElementById('titulo-pes-temporada').textContent = nome || `TEMPORADA ${ano}`;
+                const tituloTemporadaPes = nome || `TEMPORADA ${ano}`;
+                document.getElementById('titulo-pes-temporada').textContent = tituloTemporadaPes;
+                atualizarAnoBotao('texto-btn-cup-edition-pes', 'CUP EDITION PES', tituloTemporadaPes);
 
                 pesDb.collection('edicoes').where('temporadaId', '==', temporadaId).onSnapshot((edicoesSnap) => {
                     let jogadoresSet = new Set();
